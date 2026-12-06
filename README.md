@@ -3,7 +3,7 @@ English | [简体中文](README.zh-CN.md)
 
 **A standalone long-term memory system for conversational AI companions that preserves shared experiences and lets agents recall, explore, and learn from their own history.**
 
-[简体中文](README.zh-CN.md) · [Quick start](#-quick-start) · [Technical documentation](WineFox_Memory_Public/TECHNICAL.md)
+[简体中文](README.zh-CN.md) · [Quick start](#-quick-start) · [Technical documentation](docs/TECHNICAL.md)
 
 Most long-term memory systems can remember a user's name or preferences. But what about an evening spent discussing a difficult question, a small promise made months ago, or an experience whose meaning only becomes apparent much later?
 

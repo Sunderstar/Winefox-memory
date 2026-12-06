@@ -1,4 +1,8 @@
 # WineFox Memory 🦊
+[![Tests](https://github.com/Sunderstar/Winefox-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/Sunderstar/Winefox-memory/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Sunderstar/Winefox-memory/pulls)
 [English](README.md) | 简体中文
 
 **一个面向 AI 角色与长期陪伴场景的、可独立运行的长期记忆系统，让 AI 保留共同经历，并能够在交流中自主回忆、查阅和理解过去。**
@@ -248,4 +252,4 @@ Windows 用户只需要使用以下启动器：
 
 *项目目前处于公开研究预览阶段，欢迎交流、测试和贡献代码。*
 
-当前版本已通过离线工程测试，但尚未在统一公开数据集上证明优于其他先进记忆系统。实际运行提示词和工作台以中文为主。更多版本限制请参阅[技术文档](docs/TECHNICAL.zh-CN.md)，许可情况请参阅 [LICENSE_STATUS.md](LICENSE_STATUS.md)。
+当前版本已通过离线工程测试，但尚未在统一公开数据集上证明优于其他先进记忆系统。实际运行提示词和工作台以中文为主。更多版本限制请参阅[技术文档](docs/TECHNICAL.zh-CN.md)。

@@ -1,4 +1,8 @@
 # WineFox Memory 🦊
+[![Tests](https://github.com/Sunderstar/Winefox-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/Sunderstar/Winefox-memory/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Sunderstar/Winefox-memory/pulls)
 English | [简体中文](README.zh-CN.md)
 
 **A standalone long-term memory system for conversational AI companions that preserves shared experiences and lets agents recall, explore, and learn from their own history.**
@@ -238,4 +242,4 @@ Original project: [Sunderstar/Winefox-memory](https://github.com/Sunderstar/Wine
 
 *Public research preview · Local-first reference implementation · Contributions and feedback welcome.*
 
-The current release has offline engineering tests, but has not been benchmarked against state-of-the-art memory systems on common public datasets. Runtime prompts and the workbench are primarily Chinese. See the [technical documentation](docs/TECHNICAL.md) for scope, limitations and the [license status](LICENSE_STATUS.md).
+The current release has offline engineering tests, but has not been benchmarked against state-of-the-art memory systems on common public datasets. Runtime prompts and the workbench are primarily Chinese. See the [technical documentation](docs/TECHNICAL.md) for scope.

@@ -1,0 +1,15 @@
+{
+  "auto_archive": true,
+  "archive_threshold": 30,
+  "retain_recent": 20,
+  "max_jobs": 100,
+  "max_api_requests": 120,
+  "recent_chat_messages": 30,
+  "recent_chat_budget_tokens": 8000,
+  "max_input_tokens": 50000,
+  "core_pin_max_items": 24,
+  "core_pin_budget_tokens": 3000,
+  "ai_core_max_items": -1,
+  "ai_core_budget_tokens": -1,
+  "auto_diary": true
+}

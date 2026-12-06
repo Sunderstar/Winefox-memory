@@ -1,0 +1,25 @@
+# Local state and credentials
+.env
+.env.*
+!.env.example
+data/
+**/data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+*.sqlite3-*
+*.jsonl
+*.log
+*.zip
+*.tar.gz
+*.bak
+*PRIVATE*
+*private_backup*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+.DS_Store

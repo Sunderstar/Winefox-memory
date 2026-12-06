@@ -1,0 +1,209 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_memory",
+      "description": "根据你想到的线索搜索过去的交流，返回简短的场景导航；可继续翻页或阅读感兴趣的经历。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "具体事件、关键字、简短自然语言查询（1至500字符）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "每页场景数，默认10，最多10"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 80,
+            "description": "从第几个结果开始，默认0；下一页使用返回的next_offset"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "all",
+              "raw",
+              "label",
+              "cue"
+            ],
+            "description": "默认all：原文、事件标签、线索融合；也可单独选择字段"
+          },
+          "include_pruned": {
+            "type": "boolean",
+            "description": "默认false，不再次呈现被清除的导航；确需重新探索时设true"
+          },
+          "keep_candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true,
+            "description": "可选：在本操作前仅保留这些当前旧导航ID，其余清除；省略则不清理。读取目标ID即使未保留也仍可读。新搜索结果不受本次清理影响。"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_scene",
+      "description": "阅读一个已发现的历史场景的完整原文。长场景可以翻页。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "description": "工具实际返回的稳定场景ID"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "从第几条消息开始，默认0"
+          },
+          "keep_candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true,
+            "description": "可选：在本操作前仅保留这些当前旧导航ID，其余清除；省略则不清理。读取目标ID即使未保留也仍可读。新搜索结果不受本次清理影响。"
+          }
+        },
+        "required": [
+          "scene_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_neighbors",
+      "description": "沿已发现的经历阅读前后相邻场景，了解起因、后续和变化。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "description": "已经发现的场景ID"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "previous",
+              "next"
+            ]
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "相邻场景的距离，默认1"
+          },
+          "cross_session": {
+            "type": "boolean",
+            "description": "是否允许跨会话，默认false"
+          },
+          "keep_candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true,
+            "description": "可选：在本操作前仅保留这些当前旧导航ID，其余清除；省略则不清理。读取目标ID即使未保留也仍可读。新搜索结果不受本次清理影响。"
+          }
+        },
+        "required": [
+          "scene_id",
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "classify_memory",
+      "description": "临时标记值得关注或不再有帮助的已发现经历；不改变长期档案。分类是可选的。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "important": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true
+          },
+          "unimportant": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "important",
+          "unimportant"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "recall_memory",
+      "description": "委托记忆魔法进行更广的辅助回忆。一次需要至多6次内部模型请求，成本较高；自动回忆后，本轮最多再委托一次。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "当前想回忆的具体目标，不必自己构造所有搜索词"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "focused",
+              "wide"
+            ],
+            "description": "focused K40，wide K80（默认）。"
+          },
+          "keep_candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "uniqueItems": true,
+            "description": "可选：执行前仅保留这些旧导航卡；不影响新的回忆结果。"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

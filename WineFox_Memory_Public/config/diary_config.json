@@ -1,0 +1,33 @@
+{
+  "search": {
+    "mode": "hybrid",
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "allow_model_download": false,
+    "chunk_target_chars": 500,
+    "chunk_max_chars": 800,
+    "chunk_overlap_chars": 80,
+    "candidate_pages": 5,
+    "read_max_pages": 3,
+    "read_budget_tokens": 5000,
+    "semantic_sync_max_pages": 25,
+    "rrf_k": 60
+  },
+  "reading": {
+    "neighbor_pages_before": 1,
+    "neighbor_pages_after": 1,
+    "neighbor_preview_chars": 150,
+    "auto_expand_neighbor_body": false,
+    "max_response_tokens": 6000
+  },
+  "deletion": {
+    "preview_revision_count": 3,
+    "preview_neighbor_days": 3,
+    "trash_retention_days": 30,
+    "permanent_delete_enabled": false
+  },
+  "audit": {
+    "log_search": true,
+    "separate_search_from_open": true,
+    "log_directory_views": true
+  }
+}

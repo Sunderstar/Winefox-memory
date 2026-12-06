@@ -1,0 +1,186 @@
+{
+  "status": "synthetic_public_example",
+  "source_map": [],
+  "messages": [
+    {
+      "id": "M01",
+      "role": "user",
+      "speaker_id": "owner",
+      "content": "我打算在社区花园种一些薄荷，不过那里下午只有两个小时的阳光。"
+    },
+    {
+      "id": "M02",
+      "role": "assistant",
+      "speaker_id": "winefox",
+      "content": "可以先用一只小盆试种。薄荷通常能适应半阴，但我还不确定你那里的实际光照条件。"
+    },
+    {
+      "id": "M03",
+      "role": "user",
+      "speaker_id": "owner",
+      "content": "那就先用绿色的陶盆吧。我周六去测一下光照，之后再决定要不要移到阳台。"
+    },
+    {
+      "id": "M04",
+      "role": "assistant",
+      "speaker_id": "winefox",
+      "content": "好，先测量再决定位置。等你有记录，我们可以一起比较。"
+    },
+    {
+      "id": "M05",
+      "role": "user",
+      "speaker_id": "owner",
+      "content": "顺便问一下，纸质地图折起来后怎么避免边角破损？"
+    },
+    {
+      "id": "M06",
+      "role": "assistant",
+      "speaker_id": "winefox",
+      "content": "可以沿原有折痕收起来，再放进硬纸文件夹。"
+    },
+    {
+      "id": "M07",
+      "role": "user",
+      "speaker_id": "owner",
+      "content": "我找到一个蓝色文件夹，正好能装下地图。"
+    },
+    {
+      "id": "M08",
+      "role": "assistant",
+      "speaker_id": "winefox",
+      "content": "那就用蓝色文件夹试试。"
+    }
+  ],
+  "stage1_output": {
+    "scenes": [
+      {
+        "start_id": "M01",
+        "title": "社区花园薄荷试种与测光计划",
+        "boundary_reason": "连续讨论试种及光照"
+      },
+      {
+        "start_id": "M05",
+        "title": "纸质地图的折叠与收纳",
+        "boundary_reason": "独立的新问题"
+      }
+    ]
+  },
+  "stage2_output": {
+    "anchors": [
+      {
+        "label": "主人想在社区花园种薄荷，担心午后光照时间不足。",
+        "kind": "event",
+        "subject": "user",
+        "evidence_ids": [
+          "M01"
+        ],
+        "quotes": [
+          {
+            "message_id": "M01",
+            "text": "下午只有两个小时的阳光"
+          }
+        ],
+        "note": "",
+        "retrieval_cues": [
+          "社区花园",
+          "薄荷",
+          "光照",
+          "半阴"
+        ]
+      },
+      {
+        "label": "我建议先用小盆试种，并明确说不确定实际光照。",
+        "kind": "viewpoint",
+        "subject": "winefox",
+        "evidence_ids": [
+          "M01",
+          "M02"
+        ],
+        "quotes": [
+          {
+            "message_id": "M02",
+            "text": "我还不确定你那里的实际光照条件"
+          }
+        ],
+        "note": "",
+        "retrieval_cues": [
+          "试种",
+          "不确定",
+          "实际光照"
+        ]
+      },
+      {
+        "label": "主人计划周六测光，先用绿色陶盆，之后决定是否移到阳台。",
+        "kind": "agreement",
+        "subject": "shared",
+        "evidence_ids": [
+          "M03",
+          "M04"
+        ],
+        "quotes": [
+          {
+            "message_id": "M03",
+            "text": "我周六去测一下光照"
+          },
+          {
+            "message_id": "M03",
+            "text": "绿色的陶盆"
+          }
+        ],
+        "note": "这是计划，不是已完成的测量。",
+        "retrieval_cues": [
+          "周六测光",
+          "绿色陶盆",
+          "阳台",
+          "先测量再决定"
+        ]
+      },
+      {
+        "label": "主人问纸质地图如何避免折叠破损，我建议沿旧折痕并用硬纸文件夹。",
+        "kind": "question",
+        "subject": "shared",
+        "evidence_ids": [
+          "M05",
+          "M06"
+        ],
+        "quotes": [
+          {
+            "message_id": "M05",
+            "text": "避免边角破损"
+          },
+          {
+            "message_id": "M06",
+            "text": "沿原有折痕"
+          }
+        ],
+        "note": "",
+        "retrieval_cues": [
+          "纸质地图",
+          "折痕",
+          "边角破损",
+          "文件夹"
+        ]
+      },
+      {
+        "label": "主人找到蓝色文件夹，准备拿它装地图。",
+        "kind": "detail",
+        "subject": "user",
+        "evidence_ids": [
+          "M07",
+          "M08"
+        ],
+        "quotes": [
+          {
+            "message_id": "M07",
+            "text": "蓝色文件夹"
+          }
+        ],
+        "note": "",
+        "retrieval_cues": [
+          "蓝色文件夹",
+          "地图收纳"
+        ]
+      }
+    ]
+  }
+}

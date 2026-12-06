@@ -1,0 +1,3 @@
+# Python 3.10+ standard library for chat, archive and browser workbench.
+# Optional: sentence-transformers (existing cached BAAI/bge-small-zh-v1.5) for local diary semantic search.
+# Without it, keyword search remains available; no automatic model download.

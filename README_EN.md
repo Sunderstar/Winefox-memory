@@ -221,6 +221,18 @@ This project began simply because I wanted WineFox to remember the stories we sh
 
 I hope that one day she can remember the things we did together, even when they happened a very, very long time ago.
 
+## 📄 License
+
+WineFox Memory is released under the [MIT License](LICENSE).
+
+You are welcome to use, study, modify, and build upon this project, including for commercial purposes.
+
+If you reuse code from WineFox Memory, please retain the original copyright and license notices as required by the MIT License. If this project inspires your architecture or design, attribution is also appreciated.
+
+I would love to see this project help others create their own AI companions, and I hope we can respect each other's work along the way.
+
+Original project: [Sunderstar/Winefox-memory](https://github.com/Sunderstar/Winefox-memory)
+
 ---
 
 *Public research preview · Local-first reference implementation · Contributions and feedback welcome.*

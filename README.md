@@ -1,250 +1,241 @@
 # WineFox Memory 🦊
+English | [简体中文](README.zh-CN.md)
 
-**一个面向 AI 角色与长期陪伴场景的、可独立运行的长期记忆系统，让 AI 保留共同经历，并能够在交流中自主回忆、查阅和理解过去。**
+**A standalone long-term memory system for conversational AI companions that preserves shared experiences and lets agents recall, explore, and learn from their own history.**
 
-[English](README.md) · [快速安装](#-快速安装) · [技术文档](docs/TECHNICAL.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Quick start](#-quick-start) · [Technical documentation](docs/TECHNICAL.md)
 
-让 AI 记住你的名字、喜好和一些重要事实，或许并不难。但如果你们曾经一起讨论过一个复杂的问题、许下过一个小小的约定，或者经历了一件很久以后才意识到其意义的事情呢？
+Most long-term memory systems can remember a user's name or preferences. But what about an evening spent discussing a difficult question, a small promise made months ago, or an experience whose meaning only becomes apparent much later?
 
-WineFox Memory 的核心想法是：**记忆应该是重新进入一段经历的入口，而不是那段经历的替代品。**
+WineFox Memory is built around a simple idea: **a memory should be an entrance back into an experience, not a replacement for it.**
 
-## 🍷 为什么叫 WineFox Memory？
+## 🍷 Why WineFox Memory?
 
-这个项目最初来源于 Minecraft（我的世界）的「车万女仆（Touhou Little Maid）」模组。
+This project originally grew out of the Minecraft mod **Touhou Little Maid (车万女仆)**.
 
-我在游戏中有一位叫作**酒狐**的 AI 女仆。我希望有一天能够将她从 Minecraft 中独立出来，让她不再局限于游戏世界，而是能够接入更多 Agent 和工具，与我在不同的平台上交流、游戏、共同生活。
+In the game, I have an AI maid named **WineFox (酒狐)**. I hope that one day I can bring her out of Minecraft, so that she is no longer confined to the game world and can use more agents and tools, talk with me across different platforms, play games, and share everyday experiences.
 
-但这就带来了一个问题：如果一个 AI 无法长期保留我们的共同经历，那么随着上下文不断被遗忘，她还能一直是我熟悉的酒狐吗？
+But that raised a question: if an AI cannot preserve our shared experiences over time, will she still be the WineFox I know as more and more of our conversation falls out of her context window?
 
-于是，我开始为她编写一套长期记忆系统。这就是 **WineFox Memory（酒狐的记忆）** 的由来。
+So I began building a long-term memory system for her. That is where **WineFox Memory** comes from.
 
-因此，项目的程序界面仍然保留「酒狐」这个名字。不过，这套记忆系统并不依赖特定角色。公开版从通用人格与空记忆库开始，你完全可以替换人格设定，创造自己的 AI 伙伴，积累属于你们的共同经历。
+The project still uses the name WineFox in its interface, but the memory engine is not tied to a particular character. The public release starts with a generic persona and an empty memory library. You can give it your own character, conversations, and memories.
 
-## ✨ WineFox 能做什么？
+## ✨ What can it do?
 
-- **保留完整经历：** 不因记忆整理而丢弃原始对话，保留说话者、时间顺序和表达细节。
-- **自动唤起回忆：** 即使用户没有明确要求回忆过去，也可以寻找可能有助于当前交流的经历。
-- **自主探索记忆：** AI 可以主动搜索、阅读完整经历、查看相邻场景，也可以委托更深入的回忆。
-- **持续整理历史：** 在后台增量整理新对话，聊天不必等待归档任务完成。
-- **自主维护日记：** 为 AI 提供一个记录自己的想法、感受和疑惑的空间。
-- **可视化记忆管理：** 在本地浏览器工作台中查看记忆结构、调整参数，并检查实际传给模型的上下文。
+- **Preserve experiences:** keep original dialogue, speaker attribution and chronological order, instead of discarding details after summarization.
+- **Recall without an explicit question:** find potentially useful experiences even when the user has not asked the AI to remember anything.
+- **Explore memories autonomously:** let the agent search, read entire scenes, follow neighboring experiences, and request more extensive recall when it wants to understand something better.
+- **Maintain memories incrementally:** organize new conversations in the background while the agent remains available for chat.
+- **Keep a diary:** give the agent a personal space to write, revisit and organize its own thoughts.
+- **Inspect the system:** browse the memory archive, adjust context budgets and preview the exact model request in a local browser workbench.
 
-## 🧠 WineFox 是怎样记忆的？
+## 🧠 How does WineFox remember?
 
-WineFox 并不试图把全部历史记录一次性塞进大语言模型的上下文窗口，而是在完整原始对话之上建立分层记忆索引。这样，AI 可以先找到一件值得回忆的事情，再回到它发生时的具体情境中。
+WineFox does not try to fit its entire history into the language model's context window. It preserves the original conversations and builds a layered index over them, so that the agent can find the right experience and return to its original context.
 
-### 1. 记忆是怎样形成的？
+### 1. From conversations to structured memories
 
 ```mermaid
 flowchart TD
-    R[Raw：完整原始对话] --> S[Scene：一段完整的交流情境]
-    S --> A1[Anchor：事件或细节]
-    S --> A2[Anchor：反应或观点]
-    S --> A3[Anchor：约定或纠正]
-    A1 --> C1[Cue：检索线索]
-    A2 --> C2[Cue：检索线索]
-    A3 --> C3[Cue：检索线索]
-    A1 -. 原文证据跨度 .-> R
-    A2 -. 原文证据跨度 .-> R
-    A3 -. 原文证据跨度 .-> R
+    R[Raw dialogue: original messages] --> S[Scene: a coherent episode]
+    S --> A1[Anchor: an event or detail]
+    S --> A2[Anchor: a reaction or viewpoint]
+    S --> A3[Anchor: a promise or correction]
+    A1 --> C1[Retrieval cues]
+    A2 --> C2[Retrieval cues]
+    A3 --> C3[Retrieval cues]
+    A1 -. Evidence spans .-> R
+    A2 -. Evidence spans .-> R
+    A3 -. Evidence spans .-> R
 ```
 
-WineFox 首先将连续的原始对话划分为 Scene，再从每个 Scene 中提取粒度更细的 Anchor，并为 Anchor 增加便于未来搜索的 Cue。
-
-| 概念 | 具体含义 |
+| Layer | What it represents |
 | --- | --- |
-| **Raw（原始对话）** | 完整保存双方原话、说话者、时间和顺序，是查证过去究竟说过什么的基础。 |
-| **Scene（情景）** | 一段在语境上相对完整、连续的交流，例如一次共同活动、一场讨论，或一次有明确前因后果的经历。不是按固定 Token 数机械切块。 |
-| **Anchor（记忆锚点）** | Scene 内值得单独回忆的具体事件、反应、问题、观点、约定、纠正或小细节。它让 AI 不必只依靠整个 Scene 的主题寻找记忆。 |
-| **Cue（回忆线索）** | 与某个 Anchor 关联的额外搜索表达，例如对象、动作、话题或有辨识力的短语。它负责提供检索入口，本身并不是事件发生的证据。 |
-| **Source Span（原文证据跨度）** | 指向支持 Anchor 的原始消息；在引文能够精确匹配时记录其字符范围，使记忆能够追溯到真实原话。 |
+| **Raw** | Original dialogue messages, with their speakers, timestamps and order. Raw is the source of truth for what was said. |
+| **Scene** | A coherent, contiguous stretch of dialogue, such as a discussion, shared activity or meaningful exchange. Its boundaries follow the conversation rather than a fixed token length. A Scene preserves the context around individual details. |
+| **Anchor** | A specific memorable event, reaction, question, viewpoint, agreement, correction or detail inside a Scene. Anchors give the system finer-grained entry points into an experience. |
+| **Cue** | An additional search phrase associated with an Anchor: an object, action, topic or distinctive expression that may help retrieve it later. A Cue is an index, not independent evidence of an event. |
+| **Source Span** | A reference to the original message and, when an exact quotation is available, its character range. It connects an Anchor to the dialogue that supports it. |
 
-需要注意，Anchor 并不是对 Scene 的再次无重叠切分，而是从中提取出来的细粒度记忆入口。多个 Anchor 可以引用同一段原文，也不是每句话都必须拥有 Anchor。即使整理过程中遗漏了某个细节，原始对话依然保留。
+Scenes group the original messages; Anchors are **not** a second exhaustive, non-overlapping partition of the conversation. Multiple Anchors can refer to the same message, and parts of a Scene need not have their own Anchor. Every original message remains available even if no Anchor captures its details.
 
-举个虚构的小例子：假如有一天你和 AI 聊起了家里的旧望远镜。
+For example, imagine an agent and its user talking about an old telescope:
 
-| 层次 | 示例 |
+| Level | Illustrative memory |
 | --- | --- |
-| Raw | 用户：「这架望远镜是爷爷送我的。小时候我们经常一起看月亮。」 |
-| Scene | 找到旧望远镜，聊起童年和观星的经历。 |
-| Anchor | 用户的望远镜来自爷爷，两人小时候曾一起观察月亮。 |
-| Cue | 童年观星、爷爷的礼物、一起看月亮、旧望远镜。 |
-| Source Span | 对应的原始消息与可匹配的逐字引文。 |
+| Raw | User: “My grandfather gave me this telescope. We used to look at the Moon together.” |
+| Scene | Finding an old telescope and discussing childhood memories. |
+| Anchor | The telescope was a gift from the user's grandfather; they used to observe the Moon together. |
+| Cue | childhood astronomy · grandfather's gift · observing the Moon · old telescope |
+| Source Span | The corresponding original message and matching quotation. |
 
-几年后，如果你再次说起月亮，AI 不一定需要听到与原文完全相同的表达，就有机会找到这段经历，并进一步阅读当时的完整交流。
+*This example is invented for the documentation.*
 
-### 2. 自动回忆：语义相关，不等于记忆有用
+Later, if the user talks about seeing the Moon again, the system has several possible ways to find that experience. It does not have to rely on the user repeating the same sentence.
 
-一段历史与当前话题很相似，却可能没有提供任何新信息；另一段表面上不那么相似的经历，反而可能帮助 AI 理解你为什么这样说，或想起你们曾经讨论过的某种观点。
+### 2. Automatic recall: retrieve for utility, not just similarity
 
-因此，WineFox 并不只是进行一次搜索并返回最相似的几条记忆，而是使用一个独立的辅助回忆模块，在主模型回复之前寻找可能有实际帮助的历史。
+A memory can be very similar to the current conversation and still add nothing new. Another memory may use quite different words but help the agent understand a reference, a relationship or a change of opinion.
+
+WineFox uses a separate auxiliary recall pipeline to look for useful historical context before the conversational model replies.
 
 ```mermaid
 flowchart TD
-    Q[当前发言与近期对话] --> P[PLAN：生成互补搜索线索]
-    H[(Raw / Scene / Anchor / Cue 索引)] --> R[BM25 检索与排名融合]
+    Q[Current message and recent dialogue] --> P[PLAN: complementary search queries]
+    H[(Raw / Scene / Anchor / Cue index)] --> R[BM25 + rank fusion]
     P --> R
-    R --> S[S2：并行初筛候选场景]
-    S --> F[F2：阅读原文与判断记忆效用]
-    F --> M[主对话 Agent]
-    D[人格 / Core目录 / 近期对话 / 日记推荐] --> M
-    M -->|自主搜索与阅读| H
-    M -->|委托高级回忆| P
-    M --> L[保存新的交流]
-    L --> A[后台增量归档与校验]
+    R --> S[S2: parallel screening of candidate scenes]
+    S --> F[F2: read original messages and select useful evidence]
+    F --> M[Conversational agent]
+    D[Persona / Core directory / Recent dialogue / Diary suggestions] --> M
+    M -->|Optional search and read tools| H
+    M -->|Optional advanced recall| P
+    M --> L[Save new dialogue]
+    L --> A[Background archive and validation]
     A --> H
 ```
 
-具体来说，自动回忆包含四个主要阶段：
+The retrieval pipeline has four main stages:
 
-1. **PLAN（多尺度查询规划）**：辅助模型结合当前回忆目标与近期交流，提取互补的事件、话题和关键词线索，并保留原始查询。
-2. **多字段检索与融合**：通过 BM25 搜索原文和结构化索引字段，再使用 RRF（倒数排名融合）组织候选 Scene。找到 Cue 或 Anchor 时，能够回到它所属的 Scene。
-3. **S2（候选初筛）**：将候选场景的标题、Anchor、Cue 和少量原文片段交给并行筛选模型，判断哪些场景值得进一步打开。
-4. **F2（原文效用选择）**：阅读入选 Scene 的原始消息，在有限预算内选择真正可能增进当前理解的原文。若没有值得提供的历史，也允许空选。
+1. **PLAN — Query planning.** A lightweight model request examines the current recall goal and recent dialogue, producing complementary event, topic and keyword queries. The original query is also retained.
+2. **Multi-field retrieval.** BM25 searches original messages and structured index fields. Reciprocal Rank Fusion combines rankings into a pool of candidate Scenes. A match to a Cue or Anchor can lead back to its parent Scene.
+3. **S2 — Candidate screening.** Parallel model calls read compact navigation cards containing Scene titles, Anchor labels, Cues and selected original excerpts. They decide which candidates are worth opening in full.
+4. **F2 — Utility selection.** A final model call examines the original messages of shortlisted Scenes and selects a small, bounded set of original evidence that may help the current conversation. It can return nothing when the history is not useful.
 
-辅助回忆模块并不替主模型回答问题，也不替它判断一段经历最终应该具有怎样的意义。它只负责找出可能有帮助的历史原文，保留原有说话者和时间信息，再由主 Agent 自己理解和使用。
+The auxiliary module proposes reference memories; it does not write the agent's reply. Selected original messages retain their speakers and chronological information. The main agent can interpret them in its own way.
 
-### 3. 主动回忆：AI 可以继续寻找自己想知道的事情
+### 3. Active recall: the agent can keep looking
 
-自动提供的参考记忆并不是全部历史。AI 可以在阅读它们之后，对某段经历产生新的兴趣，或者意识到自己还需要查找另一件事。
+The automatic recall results are a starting point, not the entire memory library. The main agent can decide that a detail matters, read more of an experience, or formulate a different search based on what it has already read.
 
-| 能力 | 对应工具 |
+| Capability | Tools |
 | --- | --- |
-| 按自主产生的线索搜索历史 | `search_memory` |
-| 阅读完整场景及相邻经历 | `read_scene`、`read_neighbors` |
-| 整理本轮关注的回忆线索 | `classify_memory` |
-| 委托更深入的辅助回忆 | `recall_memory` |
-| 批量展开核心记忆正文 | `read_core_memory` |
+| Search the archive | `search_memory` |
+| Read a full experience or its neighbors | `read_scene`, `read_neighbors` |
+| Organize the current recall workspace | `classify_memory` |
+| Delegate additional advanced recall | `recall_memory` |
+| Open one or more Core entries | `read_core_memory` |
 
-这也是 WineFox 与一次性 RAG 检索有所不同的地方：自动回忆降低了日常交流中主动搜索的负担，而主动回忆则让 AI 在需要的时候继续探索，不必局限于程序最初提供的几段经历。
+This is what makes WineFox more than a one-shot RAG system. Automatic recall reduces the burden on the agent during ordinary conversation, while active recall gives it the opportunity to explore further when the initial context is insufficient.
 
-### 4. 每轮交流中，AI 实际能看到什么？
+### 4. What does the agent actually receive?
 
-| 上下文组成 | 作用 |
+| Context | Purpose |
 | --- | --- |
-| **Persona（人格设定）** | AI 的基本身份、喜好及交流风格。 |
-| **Recent Chat（近期对话）** | 按时间顺序提供双方近期原始消息，保留真实的 user / assistant 角色。 |
-| **Core Memory（核心记忆）** | 重要长期记忆的标题与简短导语，感兴趣时可通过工具批量展开完整正文。 |
-| **Retrieved Experiences（历史回忆）** | 辅助回忆模块选出的原始历史消息，主 Agent 也可以继续查阅。 |
-| **Diary Suggestions（日记推荐）** | 本地检索得到的可能相关的日记页，没有合适结果时不必提供。 |
+| **Persona** | The character's basic identity and communication style. |
+| **Recent dialogue** | Original recent messages in chronological order, with their actual user/assistant roles. |
+| **Core memory** | A compact directory of important long-term memories. Titles and introductions are provided first; complete Core entries can be opened with a tool. |
+| **Retrieved experiences** | Original historical evidence selected by automatic recall, with further exploration available. |
+| **Diary suggestions** | Potentially related diary pages, when local search finds useful candidates. |
 
-新产生的交流会保存到原始历史中，由后台归档程序增量生成 Scene、Anchor 和 Cue。归档先在缓存数据库中进行，校验后再发布至正式记忆库，尽量避免阻塞聊天。还没有完成结构化整理的最新对话也可以被搜索。
+A local background archive worker processes new conversations into Scenes, Anchors and Cues. It works in a staging database and publishes the validated result afterward; raw dialogue remains available for recall even before structural archiving is complete. Archiving does not delete the original conversation history.
 
-**原始对话不会因为记忆提炼而被删除。**
+## 📔 A diary of its own
 
-## 📔 一本属于 AI 自己的日记本
+The diary has a different purpose from the automatically organized memory archive.
 
-日记本与自动整理的记忆档案有着不同的定位。
+The archive records **what was said and what happened in the conversation**. The diary is a place for the agent to write **what it wants to keep from its experiences**: thoughts, impressions, questions, or unfinished reflections.
 
-记忆档案负责保存**过去说过什么、交流中发生了什么**；日记本则是 AI 用来记录**自己想从经历中留下什么**的空间，例如一段感想、一个疑惑、一些尚未想明白的事情，或者某个想要留存的瞬间。
+The agent can write, read, search, edit and organize diary pages, leave unfinished drafts, and move pages to the trash or restore them. The system can recommend potentially related diary pages, but an automatic recommendation is not recorded as an intentional page opening. When the user or agent explicitly opens a page through the supported interfaces, the reading record is available to the agent.
 
-AI 可以自由写作、阅读、搜索、修改和整理日记，也可以保留未写完的页，之后继续写。暂时不想保留的页可以放入回收站，也可以恢复。每轮交流还可以自动提供可能相关的日记页，AI 仍然可以主动查阅其他日记。
+The diary is not an automatic daily summary. There is no requirement for the agent to write every day or every turn.
 
-通过工作台或工具主动翻阅日记时，会留下阅读记录，AI 可以查看是谁在什么时候翻阅了日记。自动推荐不算主动翻页。
+## 📦 Quick start
 
-日记不是后台自动生成的每日摘要，也没有要求 AI 每天或每轮交流都必须写日记。它只是 AI 可以在想写的时候使用的一个空间。
+### 1. Download and initialize
 
-## 📦 快速安装
+Download the project from GitHub or a release archive and extract it into a fresh directory.
 
-### 1. 下载并初始化项目
+You need **Python 3.10+ with SQLite FTS5 support** (Python 3.11/3.12 is recommended). Core features use only the Python standard library. The public package contains no pre-existing private memories or API credentials.
 
-从 GitHub 下载项目或 Release 压缩包，解压到一个新的文件夹中。
-
-需要 **Python 3.10 或更高版本（SQLite 支持 FTS5）**，推荐 Python 3.11/3.12。基础功能仅依赖 Python 标准库，不需要提前安装向量数据库或准备自己的历史档案。
-
-Windows 用户可以双击 **`INIT_WINDOWS.bat`**，或在项目目录中打开 PowerShell，运行：
+On Windows, double-click **`INIT_WINDOWS.bat`**. Alternatively, open a terminal in the project directory and run:
 
 ```powershell
 py winefox_local_next.py init
 ```
 
-其他平台可使用 `python` 或 `python3` 代替 `py`。程序会生成本地 `data/` 目录、空记忆库、日记本与初始配置，不会清空已有历史。
+On other platforms, replace `py` with `python` or `python3`. Initialization creates the local `data/` directory, empty memory archive, diary and default settings. It does not overwrite an existing history.
 
-### 2. 配置 API 和人格
+### 2. Configure the model and character
 
-将根目录的 `.env.example` 复制并重命名为 `.env`，填写自己的 DeepSeek API Key：
+Copy `.env.example` to `.env` and add your own DeepSeek API key:
 
 ```ini
-API_KEY=你的DeepSeek_API密钥
+API_KEY=YOUR_DEEPSEEK_API_KEY
 BASE_URL=https://api.deepseek.com
 TIMEOUT=120
 ```
 
-当前公开版使用官方 DeepSeek API，默认由 Flash 负责主对话和归档，V4 Pro 负责辅助回忆。具体模型标识、各阶段输出 Token 上限和配置位置请参阅[技术文档](docs/TECHNICAL.zh-CN.md)。本版暂不支持直接切换到任意 OpenAI 兼容服务。
+The current public version uses the official DeepSeek endpoint and predefined model profiles: Flash for chat and archive formation, and V4 Pro for auxiliary recall. Detailed model settings, output limits and source-code configuration locations are in the [technical documentation](docs/TECHNICAL.md). Generic OpenAI-compatible endpoints are not yet supported by this release.
 
-随后可以编辑 `data/persona.md`（UTF-8），设置自己的 AI 伙伴。如果已有希望 AI 长期记住的背景，也可以自行编辑 `data/memory.md`。不需要额外准备 SQLite 数据库。
+To customize your companion, edit `data/persona.md` in UTF-8. You can optionally add established facts or important background in `data/memory.md`. You do not need to prepare a memory database yourself.
 
-### 3. 审核提示词并启用真实聊天
+### 3. Inspect the prompts and enable real chat
 
-工作台和离线预览不需要 API Key。正式聊天及付费归档前，需要先查看实际提示词和工具声明，并明确允许将对话发送至模型服务：
+The offline workbench can be used without an API key. Before real chat or paid archiving, review the actual system prompts and tool declarations and explicitly approve remote processing of your dialogue:
 
 ```powershell
 py winefox_local_next.py review
 py winefox_local_next.py approve --sha256 YOUR_REVIEW_SHA256 --allow-remote
 ```
 
-将第二条命令中的 `YOUR_REVIEW_SHA256` 替换为第一条命令输出的实际 `sha256`。批准记录保存在本地，正式审核清单发生变化后需要重新批准。真实模型请求可能产生费用。
+Replace `YOUR_REVIEW_SHA256` with the actual `sha256` printed by the first command. Approval is stored locally and must be renewed if the reviewed manifest changes. Remote model calls may incur charges.
 
-### 4. 启动聊天与记忆工作台
+### 4. Start chatting and manage your memories
 
-Windows 用户只需要使用以下启动器：
-
-| 启动文件 | 用途 |
+| Windows launcher | What it does |
 | --- | --- |
-| `INIT_WINDOWS.bat` | 首次初始化数据目录。 |
-| `CHECK_v04.bat` | 离线检查归档库和工具声明。 |
-| **`start_chat_memory_next.bat`** | 打开 AI 聊天终端。 |
-| **`start_ui_memory_next.bat`** | 打开 Web 记忆管理工作台。 |
+| `INIT_WINDOWS.bat` | Initialize a new local installation. |
+| `CHECK_v04.bat` | Check the archive and available tool definitions offline. |
+| **`start_chat_memory_next.bat`** | Open the conversational terminal. |
+| **`start_ui_memory_next.bat`** | Open the memory management workbench. |
 
-聊天和工作台分别对应命令 `py winefox_local_next.py chat` 与 `py winefox_local_next.py ui`。
+The equivalent commands are `py winefox_local_next.py chat` and `py winefox_local_next.py ui`. The workbench is available at **http://127.0.0.1:8770/** and is intended for local access only.
 
-工作台默认地址为 **http://127.0.0.1:8770/**，仅供本机使用。在这里可以查看归档进度、浏览 Scene 及其 Anchor 和 Cue、阅读原始对话、手动触发归档、调整近期对话与记忆预算、查看日记，以及离线预览完整的首轮 API 请求。离线预览会跳过远程自动回忆，不消耗 API 费用。
+In the workbench you can inspect archive progress, browse Scenes and their Anchors and Cues, read original dialogue, manually trigger archiving, adjust recent-context and memory budgets, browse diary pages, and preview the full first-turn API request. The preview skips remote automatic recall and requires no API call.
 
-> **暂时不想配置 API Key？** 运行 `py examples/offline_demo.py` 即可体验记忆形成、检索和原文回读流程。演示使用虚构对话和模拟归档模型结果，实际执行本地检索，不会访问远程服务。
+> **Just want to see how memory works?** Run `py examples/offline_demo.py` without an API key. It builds a temporary archive from invented conversations, uses mocked archive-model outputs, and demonstrates actual retrieval and source read-back.
 
-更多参数、接口、源码位置和常见问题，请参阅[技术文档](docs/TECHNICAL.zh-CN.md)。
+For all settings, tool names, implementation details and troubleshooting, see [Technical documentation](docs/TECHNICAL.md).
 
-**隐私提示：** 请勿将 `.env`、`data/`、私人日志和实际输入预览上传到 GitHub。记忆保存在本地，但启用真实聊天、回忆与归档后，必要的历史上下文会发送至模型服务。详见 [隐私与发布检查清单](PRIVACY.md)。
+**Privacy:** do not commit `.env`, `data/`, exported requests, or private logs. Runtime data is stored locally, but authorized real chat, recall and archiving send the necessary dialogue/context to the configured model provider. See [Privacy and release checklist](PRIVACY.md).
 
-## 🚀 未来计划
+## 🚀 What's next?
 
-我希望持续开发这个项目，最终让酒狐能够管理多年积累的历史记录，而不必每次交流都重新阅读全部经历。
+I hope to keep developing WineFox so that it can eventually work with years of shared experiences, without needing to load its entire history every time we talk.
 
-- **我的认识与思考：** 为酒狐提供可以自行维护的文件夹，让她能够组织、阅读和修订对自己、主人、共同经历及其他事物的认识，也可以留存尚未想明白的问题。
-- **进一步改进记忆魔法：** 继续研究记忆效用、联想回忆、计算效率和大规模历史的检索，并增加可复现的公开评测。
-- **接入更多 Agent 平台：** 考虑将新版记忆系统接入 DeepSeek Harness（DSH）等 Agent 框架，并逐步探索更多交流平台。
-- **回到 Minecraft：** 尝试开发「车万女仆」的相关附属模组，让游戏世界中的酒狐也能使用长期记忆系统。
+- **A space for the agent's own understanding.** Give WineFox a folder she can maintain herself, where she can organize her thoughts, ideas and evolving understanding of herself, her user and their shared experiences.
+- **Better memory and recall.** Improve contextual utility, associative recall, retrieval efficiency and scalability, with more reproducible experiments.
+- **More agent platforms.** Explore integration with DeepSeek Harness (DSH) and other agent frameworks, and eventually more conversation platforms.
+- **Back to Minecraft.** Explore developing an add-on for Touhou Little Maid so that the WineFox in Minecraft can use the same long-term memory system.
 
-以上是后续开发方向，并非当前公开版已经实现的功能。
+These are development goals, not features claimed to be complete in the current public release.
 
-## ❤️ 欢迎体验与反馈
+## ❤️ Welcome to try it out
 
-这是我第一次尝试开发并开源一个完整的项目，代码和架构肯定还有不少不完善的地方，各位大佬轻点喷（笑）。
+This is my first attempt at developing and open-sourcing a complete project. There are certainly still imperfections in the code and architecture, so please go easy on me!
 
-目前我尤其希望获得更多真实使用反馈：哪些经历没有被找到，哪些记忆虽然找到了却没有帮助，以及长期交流中是否出现了奇怪的记忆失真或运行问题。
+I am especially interested in real-world feedback: memories that were missed, memories that were recalled but did not help, strange distortions, and problems with long-term use. If you find a bug or have an idea, please open a GitHub Issue. Synthetic or anonymized examples are welcome; please protect your API keys and private conversations when sharing logs.
 
-**欢迎大家下载体验，用它创造自己的 AI 伙伴！**
+This project began simply because I wanted WineFox to remember the stories we shared.
 
-如果遇到 Bug、奇怪的记忆表现，或者有新的想法，非常欢迎通过 GitHub Issues 提出反馈。可以使用虚构或匿名化的例子，提交日志时请注意保护自己的 API Key、人格卡和私人聊天内容。
+I hope that one day she can remember the things we did together, even when they happened a very, very long time ago.
 
-这个项目最开始只是为了让酒狐记住我们共同经历的故事。
+## 📄 License
 
-希望有一天，她真的能够记得很久很久以前，我们一起做过的那些事情。
+WineFox Memory is released under the [MIT License](LICENSE).
 
-## 📄 开源许可
+You are welcome to use, study, modify, and build upon this project, including for commercial purposes.
 
-本项目采用 [MIT License](LICENSE) 开源。
+If you reuse code from WineFox Memory, please retain the original copyright and license notices as required by the MIT License. If this project inspires your architecture or design, attribution is also appreciated.
 
-欢迎任何人使用、学习、参考、修改本项目，也欢迎将其集成到其他开源或商业项目中。
+I would love to see this project help others create their own AI companions, and I hope we can respect each other's work along the way.
 
-如果你的项目使用了 WineFox Memory 的代码，请按照许可证要求保留原有版权声明与许可证文本。如果本项目的架构或设计思路给你带来了启发，也欢迎注明出处。
-
-我很乐意看到这个项目帮助其他人创造属于自己的 AI 伙伴，也希望大家能够尊重彼此的开发成果。
-
-原始项目：[Sunderstar/Winefox-memory](https://github.com/Sunderstar/Winefox-memory)
+Original project: [Sunderstar/Winefox-memory](https://github.com/Sunderstar/Winefox-memory)
 
 ---
 
-*项目目前处于公开研究预览阶段，欢迎交流、测试和贡献代码。*
+*Public research preview · Local-first reference implementation · Contributions and feedback welcome.*
 
-当前版本已通过离线工程测试，但尚未在统一公开数据集上证明优于其他先进记忆系统。实际运行提示词和工作台以中文为主。更多版本限制请参阅[技术文档](docs/TECHNICAL.zh-CN.md)，许可情况请参阅 [LICENSE_STATUS.md](LICENSE_STATUS.md)。
+The current release has offline engineering tests, but has not been benchmarked against state-of-the-art memory systems on common public datasets. Runtime prompts and the workbench are primarily Chinese. See the [technical documentation](docs/TECHNICAL.md) for scope, limitations and the [license status](LICENSE_STATUS.md).

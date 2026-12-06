@@ -174,4 +174,4 @@ tests_next/                         本地工程测试
 - 公开版未打包原私人历史、人格、Core、日记、数据库快照、凭据及私人 Few-shot。运行时提示词和工作台以中文为主。详见 [PRIVACY.md](../PRIVACY.md)。
 - 数据保存在本地并不意味着已经加密，也不意味着完全不发送数据。批准真实聊天、回忆及归档后，模型服务会收到必要的对话和记忆上下文，可能产生费用。工作台只供本机回环地址使用，不应暴露公网。
 - 公开版离线工程测试及演示采用合成数据、模拟模型输出；已在 Linux 环境检查，尚未完成真实 DeepSeek API、Windows 浏览器实机、真实 BGE 和外部公开基准性能验证。不要把工程测试成功当作学术性能领先的证据。
-- 参见 [RELEASE_NOTES.md](../RELEASE_NOTES.md)、[LICENSE_STATUS.md](../LICENSE_STATUS.md) 和 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。此次 README 更新不变更项目许可证。
+- 参见 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。此次 README 更新不变更项目许可证。

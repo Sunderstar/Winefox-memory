@@ -170,4 +170,4 @@ tests_next/                         Local engineering tests
 - The supplied public release excludes personal chat, persona, Core, diaries, private database snapshots, credentials and old private prompt examples. The public prompt/UI is primarily Chinese. See [PRIVACY.md](../PRIVACY.md).
 - Local data is not automatically encrypted. Authorized remote inference sends the required conversation and retrieved material to the provider and may incur charges. Keep the workbench on loopback; do not expose it to the public internet.
 - Offline tests and the demo use synthetic data and mock model responses. The public release was checked on Linux; live DeepSeek inference, Windows browser interaction, real BGE evaluation and comparative public-benchmark performance have not been verified. The code is a research preview, not a state-of-the-art claim.
-- See [RELEASE_NOTES.md](../RELEASE_NOTES.md), [LICENSE_STATUS.md](../LICENSE_STATUS.md) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The README update does not grant or change a license.
+- See [RELEASE_NOTES.md](../RELEASE_NOTES.md). The README update does not grant or change a license.

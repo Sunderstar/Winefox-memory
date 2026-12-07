@@ -7,7 +7,7 @@ FIELDS={
  'archive_threshold':('待整理有效消息触发数',30,1,10000),
  'retain_recent':('暂不归档的最新消息数',20,0,200),
  'max_jobs':('单次归档最多任务',100,1,500),
- 'max_api_requests':('单次归档 API 请求预算',120,1,1000),
+ 'max_api_requests':('单次归档最多 API 请求次数（含重试）',120,1,1000),
  'recent_chat_messages':('近期对话最大消息数',30,0,5000),
  'recent_chat_budget_tokens':('近期对话估算 token 上限',8000,0,200000),
  'max_input_tokens':('首轮组装估算 token 预算',50000,1000,1000000),

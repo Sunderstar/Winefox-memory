@@ -43,9 +43,18 @@ TIMEOUT=120
 
 原始消息保存于 `data/chat_history.jsonl`，保留说话者、时间和顺序。归档将原文划分为连续 Scene，再从每个 Scene 中提取更细粒度的 Anchor。每个 Anchor 可以关联多个 Cue 和原文证据跨度。Source Span 指向原始消息；逐字引文能够匹配时记录字符范围，否则可以保守保留整条消息引用。Anchor 证据可以重叠，不需要覆盖 Scene 的每句话。生成的标签与线索不替代原文，也不保证对历史的解释一定正确。
 
-默认归档库位于 `data/memory_next_archive/memory_archive.sqlite3`，包含原始消息、Scene、Anchor、Cue、Source Span、覆盖关系及归档元数据。后台任务在缓存库中整理新经历，完成校验后再发布更新。前台读取快照并覆盖最新原始消息，因此尚未完成结构化归档的近期历史同样可查。备份应同时保留完整 JSONL 和 SQLite 归档，不能只备份派生索引。
+默认归档库位于 `data/memory_next_archive/memory_archive.sqlite3`，包含原始消息、Scene、Anchor、Cue、Source Span、覆盖关系及归档元数据。后台任务在缓存库中整理新经历，完成校验后发布更新。自公开版 0.1.1 起，发布采用 SQLite 事务增量 INSERT/UPDATE，不再整体替换正式数据库文件。前台加载内存快照并叠加最新原始消息，因此尚未完成结构化归档的近期历史同样可查。备份应同时保留完整 JSONL 和 SQLite 归档，不能只备份派生索引。
 
 自动归档在远程调用获准后默认启用。普通归档会等待足够多的待整理消息，并保留最新消息尾部；手动归档可跳过通常的触发阈值，但仍遵守尾部保留和未闭合场景策略。失败重试与恢复有预算限制。不要同时启动多个写入同一历史文件的聊天进程。
+
+### 增量归档与并发读取（公开版 0.1.1）
+
+- 后台维持单一归档写者，使用固定的原文快照及独立缓存库完成模型整理；模型推理期间不持有正式归档数据库的事务。
+- 前台通过真实 SQLite 共享读事务读取基础结构和原文，释放连接后叠加最新原文，构建本轮固定的内存检索视图。自动回忆及后续主动工具共用同一视图。
+- SQLITE_BUSY/LOCKED 重试间隔为 **0.5 秒**，前台默认锁等待预算 **3 秒**，归档发布默认锁等待预算 **30 秒**。这些是锁等待预算，而非模型推理或整个操作的超时上限。正式归档使用 DELETE journal 模式。
+- 读锁超时时，已经加载过记忆的前台可使用最近一次内存结构缓存及最新原文；没有缓存的冷启动仍可能明确报告锁异常。不存在持久读取副本。
+- 整理完成却无法提交时，`archive_staging/ready.json` 保存结果，下次归档优先尝试发布，无需重复调用模型完成这批已缓存的工作。提交标记与单一事务防止提交后异常退出造成重复写入。对于旧版没有 ready 标记的缓存，保留并校验后恢复；真正未整理的消息仍可能触发模型请求。
+- 升级前关闭聊天、工作台及归档进程，备份整个本地 data 目录（包括缓存）。不要手动删除 SQLite journal 或 staging 来绕过错误。异常退出留下热回滚日志时可能需要 SQLite 正常可写恢复。`CHECK_v04.bat` 现在调用详细离线诊断（`py winefox_local_next.py diagnose`），报告锁策略、数据库检查及请求预览。空历史首次预览只加载四项工具是正常的，有历史后加载九项。
 
 ## 3. 实际检索算法
 
@@ -142,6 +151,7 @@ py winefox_local_next.py preview --question "你好，今天聊聊园艺吧。"
 | --- | --- |
 | `py winefox_local_next.py init` | 初始化，不使用网络。 |
 | `py winefox_local_next.py check` | 离线检查归档和工具。 |
+| `py winefox_local_next.py diagnose` | 详细离线诊断（也可双击 `CHECK_v04.bat`）。 |
 | `py winefox_local_next.py ui` | 启动本地工作台。 |
 | `py winefox_local_next.py ui --port 8771` | 使用其他本地端口。 |
 | `py winefox_local_next.py chat` | 完成审核及 API 设置后聊天。 |
@@ -174,4 +184,4 @@ tests_next/                         本地工程测试
 - 公开版未打包原私人历史、人格、Core、日记、数据库快照、凭据及私人 Few-shot。运行时提示词和工作台以中文为主。详见 [PRIVACY.md](../PRIVACY.md)。
 - 数据保存在本地并不意味着已经加密，也不意味着完全不发送数据。批准真实聊天、回忆及归档后，模型服务会收到必要的对话和记忆上下文，可能产生费用。工作台只供本机回环地址使用，不应暴露公网。
 - 公开版离线工程测试及演示采用合成数据、模拟模型输出；已在 Linux 环境检查，尚未完成真实 DeepSeek API、Windows 浏览器实机、真实 BGE 和外部公开基准性能验证。不要把工程测试成功当作学术性能领先的证据。
-- 参见 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。此次 README 更新不变更项目许可证。
+- 参见 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。本项目采用 [MIT License](../LICENSE)。

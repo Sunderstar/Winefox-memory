@@ -223,8 +223,10 @@ def encode_registry(source: Path, gap_hours: float = 6.0):
     Non-chat rows stay in a line ledger, but do not become visible message nodes.
     IDs without a usable unique source ID are deterministic content-derived aliases.
     """
+    return encode_registry_bytes(Path(source).read_bytes(),gap_hours)
+
+def encode_registry_bytes(raw_bytes: bytes, gap_hours: float = 6.0):
     if not 0.5 <= gap_hours <= 48: raise ValueError('会话空闲阈值必须为 0.5～48 小时')
-    raw_bytes=Path(source).read_bytes()
     source_sha=hashlib.sha256(raw_bytes).hexdigest()
     records=[]; ledger=[];seen={};session_idx=0;prev=None;missing_ids=0;duplicates=0
     text=raw_bytes.decode('utf-8-sig')

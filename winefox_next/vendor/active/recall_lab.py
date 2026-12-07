@@ -60,6 +60,8 @@ class Archive:
                 if x['anchor_id'] in self.anchors:self.cues[x['anchor_id']].append(x['cue'])
         finally:c.close()
         if hashlib.sha256(self.path.read_bytes()).hexdigest()!=self.sha:raise ValueError('读取期间文件发生变化，请使用冻结快照。')
+        self._build_index()
+    def _build_index(self):
         docs={'raw':[Doc(mid,self.cover[mid],r['content'],(mid,)) for mid,r in self.raw.items()], 'label':[], 'cue':[]}
         for aid,(sid,a) in self.anchors.items():
             ev=tuple(x for x in a['evidence_ids'] if x in self.raw and self.cover[x]==sid)

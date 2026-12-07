@@ -41,9 +41,18 @@ The archive uses the P2 prompt structure with a **new, synthetic few-shot exampl
 
 Raw messages are stored in `data/chat_history.jsonl`. The archive imports messages and organizes them in contiguous Scene intervals, with finer-grained Anchors referencing original message IDs. An Anchor can have several retrieval Cues and several supporting source spans. A source span may record an exact matching quotation and character offsets; if no precise quotation is available, the archive can conservatively retain a message-level reference. Anchors may overlap in their evidence, so they are not a lossless subdivision of every Scene. The raw archive, rather than the generated index text, is the authority for the recorded dialogue.
 
-The default archive database is `data/memory_next_archive/memory_archive.sqlite3`. It contains raw messages, Scenes, Anchors, Cues, source spans, coverage and archive metadata. The archive worker operates on a staging copy, validates it, and publishes the updated database. Readers can use a snapshot with a current raw-history overlay; the latest dialogue need not wait until its Scene and Anchors have been generated. Raw dialogue and the derived SQLite archive have different responsibilities; keep both in backups.
+The default archive database is `data/memory_next_archive/memory_archive.sqlite3`. It contains raw messages, Scenes, Anchors, Cues, source spans, coverage and archive metadata. The archive worker organizes new messages on a staging copy and validates the result. Starting in public 0.1.1, it commits validated incremental INSERT/UPDATE operations to the published database in a SQLite transaction rather than replacing the live database file. Readers load an in-memory snapshot with a current raw-history overlay; the latest dialogue need not wait until its Scene and Anchors have been generated. Raw dialogue and the derived SQLite archive have different responsibilities; keep both in backups.
 
 Automatic archiving is enabled after approval by default. The worker ordinarily leaves the most recent messages unstructured and triggers when enough eligible messages accumulate. Manual archiving can bypass the ordinary threshold, while still respecting the retained tail and open-scene policy. Retry and recovery are bounded. Avoid running multiple chat writers against the same history file.
+
+### Archive publication and concurrent reads (public 0.1.1)
+
+- The background worker remains the only archive writer. Model requests use a fixed source-history snapshot and the staging database, without holding a transaction on the published database during inference.
+- A foreground read acquires a real SQLite shared transaction, loads the archive rows, releases the transaction, and builds a fixed per-turn retrieval view with the latest raw messages. Search and follow-up tools within a turn share that view.
+- SQLite BUSY/LOCKED retry interval: **0.5 s**. Foreground lock-wait budget: **3 s**; publication lock-wait budget: **30 s**. These are lock-wait budgets, not maximum model or total operation runtimes. The published archive uses DELETE journal mode.
+- A warm foreground cache can supply the last successful archive structure plus new raw messages when the read lock times out. A cold start without a cache may still report a lock error; no permanent read replica is created.
+- If validated results cannot be published, `archive_staging/ready.json` retains the completed staging result. The next archive invocation attempts to publish it before running additional models. The commit marker and a single SQL transaction protect against duplicated publication after a crash. A legacy staging directory without a ready marker is retained and checked; ordinary work on genuinely uncovered messages may still incur model requests.
+- To upgrade, stop all chat/workbench/archive processes and back up the entire local data directory, including staging. Do not delete SQLite journals or manually remove staging to bypass errors. A hot rollback journal after a crash may need normal SQLite writable recovery. `CHECK_v04.bat` now runs the detailed offline diagnostic (`python winefox_local_next.py diagnose`), including the lock policy, database checks and preview. The empty-state preview correctly exposes four tools until dialogue exists.
 
 ## 3. Retrieval pipeline
 
@@ -138,6 +147,7 @@ Review prints the current prompt/schema fingerprint. To enable remote calls, exp
 | --- | --- |
 | `python winefox_local_next.py init` | Initialize a fresh local directory, without network access. |
 | `python winefox_local_next.py check` | Check the archive and implemented tools. |
+| `python winefox_local_next.py diagnose` | Detailed offline diagnostics (also `CHECK_v04.bat`). |
 | `python winefox_local_next.py ui` | Start the local workbench. |
 | `python winefox_local_next.py ui --port 8771` | Use a different local port. |
 | `python winefox_local_next.py chat` | Real chat after approval and API setup. |
@@ -170,4 +180,4 @@ tests_next/                         Local engineering tests
 - The supplied public release excludes personal chat, persona, Core, diaries, private database snapshots, credentials and old private prompt examples. The public prompt/UI is primarily Chinese. See [PRIVACY.md](../PRIVACY.md).
 - Local data is not automatically encrypted. Authorized remote inference sends the required conversation and retrieved material to the provider and may incur charges. Keep the workbench on loopback; do not expose it to the public internet.
 - Offline tests and the demo use synthetic data and mock model responses. The public release was checked on Linux; live DeepSeek inference, Windows browser interaction, real BGE evaluation and comparative public-benchmark performance have not been verified. The code is a research preview, not a state-of-the-art claim.
-- See [RELEASE_NOTES.md](../RELEASE_NOTES.md). The README update does not grant or change a license.
+- See [RELEASE_NOTES.md](../RELEASE_NOTES.md). The project is released under the [MIT License](../LICENSE).

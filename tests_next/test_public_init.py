@@ -4,7 +4,7 @@ from maidcore import MaidCore
 from winefox_next.initialize import initialize
 from winefox_next.session import NextSession,check_approval
 from winefox_next.storage import snapshot,archive_once
-from winefox_next.workbench import Workbench
+from winefox_next.workbench import Workbench,diagnose
 from winefox_next.settings import load
 from winefox_experience_lab.prompt_experiment import demo,example,system_prompt
 from test_next import FakeAPI,response
@@ -30,6 +30,18 @@ class PublicInitTests(unittest.TestCase):
             self.assertEqual(len(s.preview('下一轮')['payload']['tools']),9)
             before=core.chat_file.read_bytes();initialize(data,archive);self.assertEqual(before,core.chat_file.read_bytes())
             self.assertFalse(archive_once(archive,core.chat_file,'mock',caller=lambda *a:self.fail('unexpected model call'))['ran'])
+    def test_empty_archive_worker_and_diagnostics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp)/'data';archive=data/'memory_next_archive'
+            initialize(data,archive);core=MaidCore(data)
+            wb=Workbench(data,archive,Path(tmp)/'.env',Path(tmp)/'entry.py')
+            report=diagnose(wb);self.assertTrue(report['ok'],report)
+            self.assertEqual(len(report['checks']['offline_preview']['result']['tools']),4)
+            result=archive_once(archive,core.chat_file,'mock',force=True,caller=lambda *a:self.fail('empty history must not call model'))
+            self.assertFalse(result['ran']);self.assertFalse(result['publish_pending'])
+            core.append_exchange('合成消息','合成回复')
+            report=diagnose(wb);self.assertTrue(report['ok'],report)
+            self.assertEqual(len(report['checks']['offline_preview']['result']['tools']),9)
     def test_refuse_missing_archive_for_nonempty_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             data=Path(tmp)/'data';c=MaidCore(data);c.append_exchange('合成问题','合成回答');before=c.chat_file.read_bytes()

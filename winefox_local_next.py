@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parent
 
 def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='cmd',required=True)
-    for name in ('init','chat','review','approve','check','preview','ui'):
+    for name in ('init','chat','review','approve','check','diagnose','preview','ui'):
         x=sub.add_parser(name);x.add_argument('--data',type=Path,default=ROOT/'data');x.add_argument('--archive-dir',type=Path);x.add_argument('--env-file',type=Path,default=ROOT/'.env')
         if name=='approve':x.add_argument('--sha256',required=True);x.add_argument('--allow-remote',action='store_true')
         if name=='chat':x.add_argument('--once');x.add_argument('--no-archive',action='store_true')
@@ -32,7 +32,7 @@ def main():
         try:r=archive_once(a.archive_dir,a.history,key,threshold=settings['archive_threshold'],retain_recent=settings['retain_recent'],max_jobs=settings['max_jobs'],max_api_requests=settings['max_api_requests'],force=a.force)
         except ArchiveBusy:
             print('归档写者繁忙；未启动重复任务。',flush=True);return 3 if a.force else 0
-        print(json.dumps({k:r[k] for k in ('added','ran','before','after','run_stats')},ensure_ascii=False),flush=True)
+        print(json.dumps({**{k:r[k] for k in ('added','ran','before','after','run_stats','publish_pending')},'resumed_publication':r.get('resumed_publication',False),'api_attempts_this_worker':0 if r.get('resumed_publication') else r.get('run_stats',{}).get('api_attempts',0)},ensure_ascii=False),flush=True)
         return 1 if r.get('error') else 0
     if a.cmd=='review':
         print(json.dumps({'sha256':review_hash(),'manifest':review_manifest()},ensure_ascii=False,indent=2));return 0
@@ -49,7 +49,11 @@ def main():
         arc=snapshot(archive_dir,a.data/'chat_history.jsonl')
         try:check_approval(a.data);approved=True
         except ValueError:approved=False
-        print(json.dumps({'raw':len(arc.raw),'scenes':len(arc.scenes),'tools':[t['function']['name'] for t in tool_specs()],'approved':approved,'review_sha256':review_hash(),'remote_api_calls':0},ensure_ascii=False));return 0
+        print(json.dumps({'version':'0.1.1-public','raw':len(arc.raw),'scenes':len(arc.scenes),'tools':[t['function']['name'] for t in tool_specs()],'approved':approved,'review_sha256':review_hash(),'remote_api_calls':0},ensure_ascii=False));return 0
+    if a.cmd=='diagnose':
+        from winefox_next.workbench import Workbench,diagnose
+        report=diagnose(Workbench(a.data,archive_dir,a.env_file,Path(__file__).resolve()))
+        print(json.dumps(report,ensure_ascii=False,indent=2));return 0 if report['ok'] else 1
     if a.cmd=='ui':
         from winefox_next.workbench import serve
         serve(a.data,archive_dir,a.env_file,Path(__file__).resolve(),a.port,not a.no_browser);return 0
@@ -70,7 +74,7 @@ def main():
     try:
         if scheduler:scheduler.kick()
         if a.once:print('酒狐：'+session.reply(a.once));return 0
-        print('酒狐 · 新版记忆终端（请勿同时运行多个聊天写入进程）')
+        print('酒狐 · 新版记忆终端 v0.1.1-public（请勿同时运行多个聊天写入进程）')
         while True:
             try:line=input('\n你：').strip();at=datetime.now().astimezone()
             except (KeyboardInterrupt,EOFError):break

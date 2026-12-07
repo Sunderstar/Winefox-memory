@@ -17,6 +17,12 @@ LOCK_RETRY_INTERVAL=0.5
 READ_LOCK_WAIT=3.0
 PUBLISH_LOCK_WAIT=30.0
 
+# SQLite primary result codes (stable C API); Python 3.10 does not
+# expose these names on the sqlite3 module.
+_SQLITE_BUSY=getattr(sqlite3,"SQLITE_BUSY",5)
+_SQLITE_LOCKED=getattr(sqlite3,"SQLITE_LOCKED",6)
+_LOCK_RESULT_CODES=(_SQLITE_BUSY,_SQLITE_LOCKED)
+
 def sync_raw(archive,history):
     data=Path(history).read_bytes()
     for line in data.decode('utf-8-sig').splitlines():
@@ -27,7 +33,7 @@ def sync_raw(archive,history):
 def is_busy(e):
     code=getattr(e,'sqlite_errorcode',None)
     if not isinstance(e,sqlite3.OperationalError):return False
-    if isinstance(code,int):return (code & 255) in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED)
+    if isinstance(code,int):return (code & 255) in _LOCK_RESULT_CODES
     # Python 3.10 and synthetic exceptions may lack sqlite_errorcode.
     return any(x in str(e).lower() for x in ('database is locked','database table is locked','database schema is locked','database is busy','database busy'))
 
@@ -61,7 +67,7 @@ def backup_db(source,target,timeout=READ_LOCK_WAIT):
     since=None
     def progress(status,remaining,total):
         nonlocal since
-        if status in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):
+        if status in _LOCK_RESULT_CODES:
             if since is None:since=time.monotonic()
             if time.monotonic()-since>timeout:raise SnapshotUnavailable('archive backup blocked by SQLite lock')
         else:since=None
